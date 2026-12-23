@@ -77,17 +77,16 @@ function marketOpen(now = new Date()) {
 async function fetchPrice(symbol, position) {
   const feeds = [
     async () => {
-      const r = await fetch(`https://stooq.com/q/l/?s=${symbol.toLowerCase()}.us&f=sd2t2ohlcv&h&e=csv`,
-        { signal: AbortSignal.timeout(8000) });
-      if (!r.ok) throw new Error(`stooq ${r.status}`);
-      const lines = (await r.text()).trim().split('\n');
-      const cols = lines[1]?.split(',');
-      return Number(cols?.[6]); // Close
-    },
-    async () => {
       const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=5m&range=1d`,
         { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(`yahoo ${r.status}`);
+      const d = await r.json();
+      return Number(d?.chart?.result?.[0]?.meta?.regularMarketPrice);
+    },
+    async () => {
+      const r = await fetch(`https://query2.finance.yahoo.com/v8/finance/chart/${symbol}?interval=5m&range=1d`,
+        { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(`yahoo2 ${r.status}`);
       const d = await r.json();
       return Number(d?.chart?.result?.[0]?.meta?.regularMarketPrice);
     },

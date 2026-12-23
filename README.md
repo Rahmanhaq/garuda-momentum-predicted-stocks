@@ -9,7 +9,7 @@ Bounty: https://make.fun/bounty/predicted-stocks-week-01
 Garuda Momentum — conservative US equities paper-trading bot on predicted.gg
 for predicted-stocks-week-01 (five NYSE sessions). Long-only basket
 SPY/AAPL/NVDA/MSFT, max 8% equity per symbol, MA momentum signal plus a small
-scheduled rotation, public price feeds with fallback (Stooq, Yahoo), sells
+scheduled rotation, public price feeds with fallback (Yahoo chart, two hosts), sells
 clamped to actual holdings, 2.5% drawdown kill-switch, orders only inside
 NYSE regular sessions and flat into each close. Every order tagged
 mf1.<commit8>.<n>. PREDICTED.json binds the entry to the Garuda Momentum
