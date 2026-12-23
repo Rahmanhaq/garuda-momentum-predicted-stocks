@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const ASSET_CLASS = 'stock';
-const DEADLINE_MS = Date.parse('2026-12-31T05:08:00Z'); // stop ordering before deadline 05:13 WIB
+const DEADLINE_MS = Date.parse('2026-12-30T22:08:00Z'); // stop 5m before deadline 31 Dec 05:13 WIB
 const KILL_DD = 0.025;
 const MOMENTUM_THRESHOLD = 0.0005;
 const ROT_FRAC = 0.03;
@@ -81,21 +81,21 @@ async function fetchPrice(symbol, position) {
         { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(`yahoo ${r.status}`);
       const d = await r.json();
-      return Number(d?.chart?.result?.[0]?.meta?.regularMarketPrice);
+      const res0=d?.chart?.result?.[0]; const closes=(res0?.indicators?.quote?.[0]?.close??[]).filter((x)=>Number.isFinite(x)&&x>0); return { price: Number(res0?.meta?.regularMarketPrice), closes };
     },
     async () => {
       const r = await fetch(`https://query2.finance.yahoo.com/v8/finance/chart/${symbol}?interval=5m&range=1d`,
         { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(`yahoo2 ${r.status}`);
       const d = await r.json();
-      return Number(d?.chart?.result?.[0]?.meta?.regularMarketPrice);
+      const res0=d?.chart?.result?.[0]; const closes=(res0?.indicators?.quote?.[0]?.close??[]).filter((x)=>Number.isFinite(x)&&x>0); return { price: Number(res0?.meta?.regularMarketPrice), closes };
     },
   ];
   for (const feed of feeds) {
-    try { const px = await feed(); if (Number.isFinite(px) && px > 0) return px; }
+    try { const got = await feed(); const px = typeof got === 'object' ? got.price : got; if (Number.isFinite(px) && px > 0) return { price: px, closes: got.closes ?? [] }; }
     catch (e) { console.warn(`[${new Date().toISOString()}] price feed fallback ${symbol}: ${e.message}`); }
   }
-  if (position && Number.isFinite(position.markPrice) && position.markPrice > 0) return position.markPrice;
+  if (position && Number.isFinite(position.markPrice) && position.markPrice > 0) return { price: position.markPrice, closes: [] };
   return null;
 }
 
@@ -127,9 +127,11 @@ async function step(state) {
   const infos = [];
   for (const symbol of state.symbols) {
     const pos = positions.get(symbol) ?? { qty: 0, markPrice: null };
-    const price = await fetchPrice(symbol, pos);
-    if (price === null) { console.warn(`no price for ${symbol}`); continue; }
-    const hist = state.history.get(symbol) ?? [];
+    const got = await fetchPrice(symbol, pos);
+    if (got === null) { console.warn(`no price for ${symbol}`); continue; }
+    const price = got.price;
+    let hist = state.history.get(symbol) ?? [];
+    if (hist.length < 12 && got.closes.length >= 12) hist = got.closes.slice(-32);
     hist.push(price); if (hist.length > 32) hist.shift();
     state.history.set(symbol, hist);
     const { signal, diff } = computeSignal(hist);

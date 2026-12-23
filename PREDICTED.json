@@ -1,1 +1,27 @@
-{"handle":"pending-bind","order":{},"receipt":{}}
+{
+  "handle": "garuda-momentum-q3nf",
+  "order": {
+    "client_order_id": "mf1:wfony6nx4kmza2wa4b4t4did4j5wgujiupqxjodm",
+    "symbol": "BTC-USD",
+    "asset_class": "crypto",
+    "side": "buy",
+    "type": "limit",
+    "qty": "0.0001",
+    "limit_price": "1",
+    "time_in_force": "gtc"
+  },
+  "receipt": {
+    "agent_id": "agt_zbrwm6jh5zjnzgo3qbenphnt2a",
+    "body_hash": "40048410fefee76186c4f16472cbc343c38d3378a00f3c78e094332dbaeb9d23",
+    "client_order_id": "mf1:wfony6nx4kmza2wa4b4t4did4j5wgujiupqxjodm",
+    "commitment": "7c27515ab7773a83ed73ac06c644d1be47df0725c28857be6dcb94f5906c6c1e",
+    "event_seq": 1115399,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_exekll7tqaco6f4e7w5f5avlqu",
+    "seq": 1,
+    "server_time": "2026-12-23T13:03:04.181765Z",
+    "signature": "KG0eKcksu9CRljwn84pH9QHsH1p1z14CmgvIVKNdYwVorPrYcd97dw6Lgyk1+ozSadtTp8PpVnoR5AGuddYtDg==",
+    "version": 1
+  }
+}
